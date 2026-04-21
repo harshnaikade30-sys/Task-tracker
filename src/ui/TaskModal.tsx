@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { X } from 'lucide-react';
 import type { ColumnKey, Task } from './types';
 
 interface Props {
@@ -19,64 +20,55 @@ interface FormState {
   reminderAt: string;
 }
 
-const DEFAULT_COLOR = '#3b82f6';
+const COLORS = [
+  '#ef4444', '#f97316', '#eab308', '#22c55e',
+  '#3b82f6', '#8b5cf6', '#ec4899', '#64748b'
+];
+
+const DEFAULT: FormState = {
+  title: '',
+  column: 'todo',
+  priorityColor: '#3b82f6',
+  estValue: '',
+  estUnit: 'minutes',
+  dueAt: '',
+  reminderEnabled: false,
+  reminderAt: ''
+};
 
 export const TaskModal: React.FC<Props> = ({ open, initialTask, onSave, onClose }) => {
-  const [state, setState] = useState<FormState>({
-    title: '',
-    column: 'todo',
-    priorityColor: DEFAULT_COLOR,
-    estValue: '',
-    estUnit: 'minutes',
-    dueAt: '',
-    reminderEnabled: false,
-    reminderAt: ''
-  });
+  const [state, setState] = useState<FormState>(DEFAULT);
 
   useEffect(() => {
     if (!open) return;
     if (initialTask) {
       const estMinutes = initialTask.estMinutes ?? 0;
       const estUnit: 'minutes' | 'hours' = estMinutes >= 60 ? 'hours' : 'minutes';
-      const estValue = estMinutes
-        ? estUnit === 'hours'
-          ? String(Math.round(estMinutes / 60))
-          : String(estMinutes)
-        : '';
-
       setState({
         title: initialTask.title,
         column: initialTask.column,
         priorityColor: initialTask.priorityColor,
-        estValue,
+        estValue: estMinutes ? (estUnit === 'hours' ? String(Math.round(estMinutes / 60)) : String(estMinutes)) : '',
         estUnit,
         dueAt: initialTask.dueAt ?? '',
         reminderEnabled: initialTask.reminderEnabled,
         reminderAt: initialTask.reminderAt ?? ''
       });
     } else {
-      setState({
-        title: '',
-        column: 'todo',
-        priorityColor: DEFAULT_COLOR,
-        estValue: '',
-        estUnit: 'minutes',
-        dueAt: '',
-        reminderEnabled: false,
-        reminderAt: ''
-      });
+      setState(DEFAULT);
     }
   }, [open, initialTask]);
 
   if (!open) return null;
 
+  const set = <K extends keyof FormState>(key: K, val: FormState[K]) =>
+    setState((s) => ({ ...s, [key]: val }));
+
   const handleSave = () => {
     const estMinutes =
-      state.estValue.trim() === ''
-        ? null
-        : state.estUnit === 'minutes'
-          ? Number(state.estValue)
-          : Number(state.estValue) * 60;
+      state.estValue.trim() === '' ? null
+      : state.estUnit === 'minutes' ? Number(state.estValue)
+      : Number(state.estValue) * 60;
 
     onSave({
       title: state.title.trim() || 'New Task',
@@ -91,101 +83,118 @@ export const TaskModal: React.FC<Props> = ({ open, initialTask, onSave, onClose 
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div
-        className="modal"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h2>{initialTask ? 'Edit Task' : 'New Task'}</h2>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
+          <span className="modal-title">{initialTask ? 'Edit Task' : 'New Task'}</span>
+          <button className="icon-btn" onClick={onClose}>
+            <X size={14} />
+          </button>
+        </div>
+
         <div className="modal-body">
-          <label>
-            <span>Title</span>
+          <div className="form-field">
+            <label className="form-label">Title</label>
             <input
+              className="form-input"
+              placeholder="Task title..."
               value={state.title}
-              onChange={(e) => setState((s) => ({ ...s, title: e.target.value }))}
               autoFocus
+              onChange={(e) => set('title', e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') handleSave(); }}
             />
-          </label>
-          <div className="modal-row">
-            <label>
-              <span>Column</span>
+          </div>
+
+          <div className="form-row">
+            <div className="form-field">
+              <label className="form-label">Column</label>
               <select
+                className="form-select"
                 value={state.column}
-                onChange={(e) => setState((s) => ({ ...s, column: e.target.value as ColumnKey }))}
+                onChange={(e) => set('column', e.target.value as ColumnKey)}
               >
                 <option value="urgent">Urgent</option>
                 <option value="necessary">Necessary</option>
                 <option value="todo">To Do</option>
               </select>
-            </label>
-            <label>
-              <span>Priority Color</span>
-              <input
-                type="color"
-                value={state.priorityColor}
-                onChange={(e) => setState((s) => ({ ...s, priorityColor: e.target.value }))}
-              />
-            </label>
-          </div>
-          <div className="modal-row">
-            <label>
-              <span>Estimated Time</span>
-              <div className="est-input">
+            </div>
+
+            <div className="form-field">
+              <label className="form-label">Estimated Time</label>
+              <div className="est-row">
                 <input
                   type="number"
                   min={0}
+                  className="form-input"
+                  placeholder="0"
                   value={state.estValue}
-                  onChange={(e) => setState((s) => ({ ...s, estValue: e.target.value }))}
+                  onChange={(e) => set('estValue', e.target.value)}
                 />
                 <select
+                  className="form-select"
                   value={state.estUnit}
-                  onChange={(e) =>
-                    setState((s) => ({ ...s, estUnit: e.target.value as 'minutes' | 'hours' }))
-                  }
+                  onChange={(e) => set('estUnit', e.target.value as 'minutes' | 'hours')}
                 >
                   <option value="minutes">min</option>
                   <option value="hours">hr</option>
                 </select>
               </div>
-            </label>
-            <label>
-              <span>Due Date</span>
-              <input
-                type="datetime-local"
-                value={state.dueAt}
-                onChange={(e) => setState((s) => ({ ...s, dueAt: e.target.value }))}
-              />
-            </label>
+            </div>
           </div>
 
-          <div className="modal-row">
-            <label className="checkbox-row">
-              <input
-                type="checkbox"
-                checked={state.reminderEnabled}
-                onChange={(e) =>
-                  setState((s) => ({ ...s, reminderEnabled: e.target.checked }))
-                }
-              />
-              <span>Reminder</span>
-            </label>
+          <div className="form-field">
+            <label className="form-label">Priority Color</label>
+            <div className="color-swatches">
+              {COLORS.map((c) => (
+                <button
+                  key={c}
+                  className={`color-swatch${state.priorityColor === c ? ' active' : ''}`}
+                  style={{ backgroundColor: c, color: c }}
+                  onClick={() => set('priorityColor', c)}
+                  aria-label={c}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="form-field">
+            <label className="form-label">Due Date</label>
             <input
               type="datetime-local"
-              disabled={!state.reminderEnabled}
-              value={state.reminderAt}
-              onChange={(e) => setState((s) => ({ ...s, reminderAt: e.target.value }))}
+              className="form-input"
+              value={state.dueAt}
+              onChange={(e) => set('dueAt', e.target.value)}
             />
           </div>
+
+          <div className="form-field">
+            <div className="toggle-row">
+              <input
+                type="checkbox"
+                id="reminder-toggle"
+                checked={state.reminderEnabled}
+                onChange={(e) => set('reminderEnabled', e.target.checked)}
+              />
+              <label className="toggle-label" htmlFor="reminder-toggle">Set reminder</label>
+            </div>
+            {state.reminderEnabled && (
+              <input
+                type="datetime-local"
+                className="form-input"
+                style={{ marginTop: 6 }}
+                value={state.reminderAt}
+                onChange={(e) => set('reminderAt', e.target.value)}
+              />
+            )}
+          </div>
         </div>
+
         <div className="modal-footer">
-          <button className="ghost" onClick={onClose}>
-            Cancel
-          </button>
-          <button className="primary" onClick={handleSave}>
-            Save
+          <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
+          <button className="btn btn-primary" onClick={handleSave}>
+            {initialTask ? 'Save changes' : 'Create task'}
           </button>
         </div>
       </div>
     </div>
   );
 };
-

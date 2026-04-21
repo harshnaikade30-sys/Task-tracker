@@ -1,2 +1,1 @@
-declare module 'better-sqlite3';
-
+// better-sqlite3 types are provided by @types/better-sqlite3

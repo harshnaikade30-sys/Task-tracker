@@ -1,60 +1,159 @@
-:root {
-  --bg: rgba(17, 24, 39, 0.8);
-  --bg-elevated: rgba(31, 41, 55, 0.9);
-  --border-subtle: rgba(75, 85, 99, 0.6);
-  --text: #e5e7eb;
-  --text-muted: #9ca3af;
-  --accent: #3b82f6;
-  --accent-soft: rgba(59, 130, 246, 0.12);
-  --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.45);
-  --radius-lg: 20px;
-  --radius-md: 12px;
-}
-
-:root[data-theme='light'] {
-  --bg: rgba(243, 244, 246, 0.9);
-  --bg-elevated: rgba(255, 255, 255, 0.98);
-  --border-subtle: rgba(209, 213, 219, 0.9);
-  --text: #111827;
-  --text-muted: #6b7280;
-  --accent: #2563eb;
-  --accent-soft: rgba(37, 99, 235, 0.06);
-  --shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.16);
-}
-
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #09090b;
+  --bg-elevated: #18181b;
+  --bg-hover: #27272a;
+  --bg-input: #09090b;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --text: #fafafa;
+  --text-muted: #a1a1aa;
+  --text-subtle: #52525b;
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+  --destructive: #ef4444;
+  --radius: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.8);
+}
+
+:root[data-theme='light'] {
+  --bg: #ffffff;
+  --bg-elevated: #f4f4f5;
+  --bg-hover: #e4e4e7;
+  --bg-input: #ffffff;
+  --border: rgba(0, 0, 0, 0.09);
+  --border-strong: rgba(0, 0, 0, 0.22);
+  --text: #09090b;
+  --text-muted: #71717a;
+  --text-subtle: #a1a1aa;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.12);
 }
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', system-ui, sans-serif;
   color: var(--text);
   background: transparent;
+  -webkit-font-smoothing: antialiased;
+  font-size: 14px;
 }
+
+/* ─── App Shell ─────────────────────────────────────────────── */
 
 .app-shell {
   position: fixed;
   inset: 0;
   display: flex;
   flex-direction: column;
-  padding: 32px 40px;
-  backdrop-filter: blur(26px) saturate(160%);
-  background: radial-gradient(circle at top, rgba(59, 130, 246, 0.18), transparent 55%)
-    radial-gradient(circle at bottom, rgba(16, 185, 129, 0.18), transparent 60%)
-    var(--bg);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+}
+
+/* ─── Title Bar ─────────────────────────────────────────────── */
+
+.title-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  -webkit-app-region: drag;
+}
+
+.title-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.title-bar-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.7;
+}
+
+.title-bar-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.title-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  -webkit-app-region: no-drag;
+}
+
+.icon-btn {
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+
+.icon-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.icon-btn.close:hover {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+
+/* ─── Spotlight Bar ─────────────────────────────────────────── */
+
+.spotlight-section {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
 }
 
 .spotlight-bar {
   display: flex;
   align-items: center;
-  padding: 10px 12px;
-  border-radius: 999px;
+  gap: 8px;
+  padding: 7px 12px;
   background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
-  box-shadow: var(--shadow-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  transition: border-color 0.15s;
+}
+
+.spotlight-bar:focus-within {
+  border-color: var(--border-strong);
+}
+
+.spotlight-icon {
+  color: var(--text-subtle);
+  flex-shrink: 0;
 }
 
 .spotlight-input {
@@ -63,296 +162,548 @@ body {
   outline: none;
   background: transparent;
   color: var(--text);
-  font-size: 16px;
-  padding: 6px 10px;
+  font-size: 13px;
 }
 
 .spotlight-input::placeholder {
-  color: var(--text-muted);
+  color: var(--text-subtle);
+}
+
+.spotlight-kbd {
+  font-size: 10px;
+  color: var(--text-subtle);
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .spotlight-add {
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius);
   border: none;
   background: var(--accent);
   color: white;
-  font-size: 20px;
-  line-height: 0;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 10px 25px rgba(37, 99, 235, 0.5);
+  flex-shrink: 0;
+  transition: background 0.12s;
 }
 
+.spotlight-add:hover {
+  background: var(--accent-hover);
+}
+
+/* ─── Kanban Board ──────────────────────────────────────────── */
+
 .kanban-board {
-  margin-top: 24px;
   flex: 1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  gap: 10px;
+  padding: 10px 14px 14px;
+  overflow: hidden;
+  min-height: 0;
 }
 
 .kanban-column {
   display: flex;
   flex-direction: column;
-  padding: 12px 14px;
-  border-radius: var(--radius-lg);
   background: var(--bg-elevated);
-  border: 1px solid rgba(148, 163, 184, 0.24);
-  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  min-height: 0;
 }
 
 .kanban-column-header {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-muted);
-  padding-bottom: 8px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.28);
+  gap: 7px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
 }
 
 .kanban-column-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
-.kanban-column-body {
-  margin-top: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  overflow-y: auto;
-  padding-right: 6px;
+.kanban-column-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+  flex: 1;
 }
 
-.task-card {
-  position: relative;
-  padding: 10px 10px 8px 10px;
-  border-radius: var(--radius-md);
-  background: radial-gradient(circle at top left, rgba(148, 163, 184, 0.18), transparent 55%)
-    rgba(15, 23, 42, 0.98);
-  border: 1px solid rgba(148, 163, 184, 0.36);
-  box-shadow: 0 14px 35px rgba(15, 23, 42, 0.8);
-  cursor: grab;
-}
-
-.task-card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.task-card-title-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.task-card-priority {
-  width: 8px;
-  height: 24px;
+.kanban-column-count {
+  font-size: 11px;
+  color: var(--text-subtle);
+  background: var(--bg-hover);
   border-radius: 99px;
-}
-
-.task-card-title {
-  font-size: 14px;
+  padding: 1px 7px;
   font-weight: 500;
 }
 
-.task-card-handle {
-  font-size: 16px;
-  color: var(--text-muted);
+.kanban-column-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 0;
+}
+
+.kanban-column-body::-webkit-scrollbar {
+  width: 3px;
+}
+.kanban-column-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+.kanban-column-body::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 99px;
+}
+
+.column-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 0;
+  color: var(--text-subtle);
+  font-size: 12px;
+}
+
+/* ─── Task Card ─────────────────────────────────────────────── */
+
+.task-card {
+  position: relative;
+  padding: 9px 10px 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: default;
+  transition: border-color 0.12s, box-shadow 0.12s;
+  group: true;
+}
+
+.task-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow);
+}
+
+.task-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.task-card-priority {
+  width: 3px;
+  min-height: 16px;
+  border-radius: 99px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  align-self: stretch;
+}
+
+.task-card-title {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  flex: 1;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.task-card-drag {
+  color: var(--text-subtle);
   cursor: grab;
-  padding: 0 4px;
+  opacity: 0;
+  transition: opacity 0.12s;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.task-card:hover .task-card-drag {
+  opacity: 1;
 }
 
 .task-card-meta {
   display: flex;
-  gap: 6px;
-  margin-top: 8px;
+  gap: 4px;
+  margin-top: 7px;
   flex-wrap: wrap;
+  padding-left: 11px;
 }
 
 .badge {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  font-size: 11px;
-  padding: 2px 8px;
-  border: 1px solid transparent;
-}
-
-.badge-soft {
-  background: rgba(15, 23, 42, 0.7);
-  border-color: rgba(148, 163, 184, 0.5);
-  color: var(--text-muted);
-}
-
-.badge-danger {
-  background: rgba(248, 113, 113, 0.16);
-  border-color: rgba(248, 113, 113, 0.6);
-  color: #fecaca;
-}
-
-.badge-dot {
-  border-radius: 999px;
-  padding-inline: 6px;
+  gap: 3px;
+  border-radius: 4px;
   font-size: 10px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  border-color: rgba(56, 189, 248, 0.7);
-  background: rgba(8, 47, 73, 0.9);
+  font-weight: 500;
+  padding: 2px 6px;
+  line-height: 1.4;
 }
 
-.task-card-menu-trigger {
+.badge-default {
+  background: var(--bg-hover);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.badge-overdue {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.badge-reminder {
+  background: rgba(59, 130, 246, 0.15);
+  color: #93c5fd;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.task-card-actions {
   position: absolute;
-  right: 6px;
-  bottom: 4px;
-  font-size: 16px;
+  top: 7px;
+  right: 7px;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.task-card:hover .task-card-actions {
+  opacity: 1;
+}
+
+.task-menu-btn {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 4px;
   color: var(--text-muted);
   cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.task-menu-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+  color: var(--text);
 }
 
 .task-card-menu {
   position: absolute;
-  right: 6px;
-  bottom: 26px;
-  background: rgba(15, 23, 42, 0.98);
-  border-radius: 10px;
-  padding: 4px;
-  border: 1px solid rgba(148, 163, 184, 0.6);
-  box-shadow: 0 16px 35px rgba(15, 23, 42, 0.9);
+  right: 0;
+  top: 30px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 3px;
+  min-width: 136px;
+  z-index: 30;
+  box-shadow: var(--shadow-lg);
+}
+
+.menu-item {
   display: flex;
-  flex-direction: column;
-  min-width: 140px;
-  z-index: 20;
-}
-
-.task-card-menu button {
-  border: none;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 9px;
   background: transparent;
+  border: none;
+  border-radius: 4px;
   color: var(--text);
-  padding: 6px 10px;
-  text-align: left;
-  font-size: 13px;
-  border-radius: 7px;
+  font-size: 12px;
   cursor: pointer;
+  text-align: left;
+  transition: background 0.1s;
 }
 
-.task-card-menu button:hover {
-  background: rgba(55, 65, 81, 0.9);
+.menu-item:hover {
+  background: var(--bg-hover);
 }
 
-.task-card-menu button.danger {
-  color: #fca5a5;
+.menu-item.destructive {
+  color: var(--destructive);
 }
+
+.menu-item.destructive:hover {
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.menu-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 3px 0;
+}
+
+/* ─── Modal ─────────────────────────────────────────────────── */
 
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: radial-gradient(circle at top, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.96));
+  background: rgba(0, 0, 0, 0.65);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 40;
+  z-index: 50;
+  backdrop-filter: blur(6px);
 }
 
 .modal {
-  width: 540px;
-  max-width: 90vw;
-  border-radius: 18px;
-  background: rgba(15, 23, 42, 0.98);
-  border: 1px solid rgba(148, 163, 184, 0.7);
-  box-shadow: 0 24px 65px rgba(15, 23, 42, 0.95);
-  padding: 18px 20px 14px;
+  width: 460px;
+  max-width: 92vw;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
 }
 
-.modal h2 {
-  margin: 0 0 10px;
-  font-size: 18px;
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px 13px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
 }
 
 .modal-body {
+  padding: 16px 18px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 13px;
 }
 
-.modal-body label {
+.form-field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: 12px;
+  gap: 5px;
+}
+
+.form-label {
+  font-size: 11px;
+  font-weight: 600;
   color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
-.modal-body input,
-.modal-body select {
-  border-radius: 9px;
-  border: 1px solid rgba(148, 163, 184, 0.9);
-  background: rgba(15, 23, 42, 0.98);
-  padding: 6px 8px;
+.form-input,
+.form-select {
+  background: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 7px 10px;
   color: var(--text);
   font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s;
+  width: 100%;
+  font-family: inherit;
 }
 
-.modal-row {
+.form-input:focus,
+.form-select:focus {
+  border-color: var(--accent);
+}
+
+.form-input::placeholder {
+  color: var(--text-subtle);
+}
+
+.form-select option {
+  background: var(--bg-elevated);
+  color: var(--text);
+}
+
+input[type='datetime-local']::-webkit-calendar-picker-indicator {
+  filter: invert(1) opacity(0.5);
+  cursor: pointer;
+}
+
+input[type='datetime-local']::-webkit-calendar-picker-indicator:hover {
+  filter: invert(1) opacity(0.9);
+}
+
+:root[data-theme='light'] input[type='datetime-local']::-webkit-calendar-picker-indicator {
+  filter: invert(0) opacity(0.5);
+}
+
+:root[data-theme='light'] input[type='datetime-local']::-webkit-calendar-picker-indicator:hover {
+  filter: invert(0) opacity(0.9);
+}
+
+input[type='datetime-local']::-webkit-datetime-edit {
+  color: var(--text);
+}
+
+input[type='datetime-local']::-webkit-datetime-edit-fields-wrapper {
+  color: var(--text);
+}
+
+input[type='datetime-local']::-webkit-datetime-edit-text {
+  color: var(--text-muted);
+  padding: 0 2px;
+}
+
+input[type='datetime-local']::-webkit-datetime-edit-month-field,
+input[type='datetime-local']::-webkit-datetime-edit-day-field,
+input[type='datetime-local']::-webkit-datetime-edit-year-field,
+input[type='datetime-local']::-webkit-datetime-edit-hour-field,
+input[type='datetime-local']::-webkit-datetime-edit-minute-field {
+  color: var(--text);
+  background: transparent;
+}
+
+input[type='datetime-local']::-webkit-datetime-edit-month-field:focus,
+input[type='datetime-local']::-webkit-datetime-edit-day-field:focus,
+input[type='datetime-local']::-webkit-datetime-edit-year-field:focus,
+input[type='datetime-local']::-webkit-datetime-edit-hour-field:focus,
+input[type='datetime-local']::-webkit-datetime-edit-minute-field:focus {
+  background: var(--accent);
+  color: white;
+  border-radius: 2px;
+}
+
+.form-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
 
-.est-input {
+.est-row {
   display: flex;
   gap: 6px;
 }
 
-.est-input input {
+.est-row .form-input {
   flex: 1;
+  min-width: 0;
 }
 
-.est-input select {
-  width: 70px;
+.est-row .form-select {
+  width: 68px;
+  flex-shrink: 0;
 }
 
-.checkbox-row {
-  flex-direction: row;
+/* ─── Color Swatches ────────────────────────────────────────── */
+
+.color-swatches {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
 }
+
+.color-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+  flex-shrink: 0;
+  outline: none;
+}
+
+.color-swatch:hover {
+  transform: scale(1.2);
+}
+
+.color-swatch.active {
+  box-shadow: 0 0 0 2px var(--bg-elevated), 0 0 0 4px currentColor;
+}
+
+/* ─── Toggle / Checkbox ─────────────────────────────────────── */
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.toggle-row input[type='checkbox'] {
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+
+.toggle-label {
+  font-size: 13px;
+  color: var(--text);
+}
+
+/* ─── Modal Footer ──────────────────────────────────────────── */
 
 .modal-footer {
-  margin-top: 12px;
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   gap: 8px;
+  padding: 12px 18px 16px;
+  border-top: 1px solid var(--border);
 }
 
-.modal-footer button {
-  border-radius: 999px;
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   padding: 6px 14px;
+  border-radius: var(--radius);
   font-size: 13px;
+  font-weight: 500;
   border: none;
   cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+  font-family: inherit;
 }
 
-.modal-footer .ghost {
+.btn-ghost {
   background: transparent;
-  border: 1px solid rgba(148, 163, 184, 0.8);
   color: var(--text-muted);
+  border: 1px solid var(--border-strong);
 }
 
-.modal-footer .primary {
+.btn-ghost:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.btn-primary {
   background: var(--accent);
   color: white;
-  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.75);
 }
 
+.btn-primary:hover {
+  background: var(--accent-hover);
+}

@@ -64,12 +64,10 @@ function createWindow() {
     height: 700,
     show: false,
     frame: false,
-    transparent: true,
-    vibrancy: 'sidebar',
-    visualEffectState: 'active',
+    transparent: false,
+    backgroundColor: '#09090b',
     alwaysOnTop: true,
     skipTaskbar: true,
-    titleBarStyle: 'hiddenInset',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
@@ -83,10 +81,17 @@ function createWindow() {
 
   mainWindow.loadURL(url);
 
+  mainWindow.once('ready-to-show', () => {
+    mainWindow?.show();
+    mainWindow?.focus();
+  });
+
   mainWindow.on('blur', () => {
-    if (mainWindow) {
-      mainWindow.hide();
-    }
+    setTimeout(() => {
+      if (mainWindow && !mainWindow.isFocused()) {
+        mainWindow.hide();
+      }
+    }, 200);
   });
 }
 
@@ -110,9 +115,9 @@ function registerGlobalShortcut() {
 }
 
 function createTray() {
-  tray = new Tray(process.platform === 'darwin'
-    ? path.join(__dirname, 'iconTemplate.png')
-    : path.join(__dirname, 'icon.png'));
+  const iconFile = process.platform === 'darwin' ? 'iconTemplate.png' : 'icon.png';
+  const iconPath = path.join(__dirname, iconFile);
+  tray = new Tray(iconPath);
 
   const contextMenu = Menu.buildFromTemplate([
     {
@@ -142,7 +147,7 @@ function startReminderLoop() {
   if (!db) return;
   if (reminderInterval) clearInterval(reminderInterval);
 
-  const stmt = db.prepare<Task>(`
+  const stmt = db.prepare(`
     SELECT * FROM tasks
     WHERE reminderEnabled = 1
       AND reminderAt IS NOT NULL
@@ -152,7 +157,7 @@ function startReminderLoop() {
   `);
 
   reminderInterval = setInterval(() => {
-    const dueTasks = stmt.all();
+    const dueTasks = stmt.all() as Task[];
     if (!dueTasks.length) return;
 
     const tx = db!.transaction((ids: number[]) => {
@@ -177,34 +182,30 @@ function startReminderLoop() {
 function registerIpcHandlers() {
   ipcMain.handle('tasks:list', () => {
     if (!db) return [];
-    const stmt = db.prepare<Task>(`
-      SELECT * FROM tasks
+    return db.prepare(`
+      SELECT *, columnKey AS "column" FROM tasks
       WHERE archived = 0
       ORDER BY columnKey, orderIndex ASC
-    `);
-    return stmt.all();
+    `).all() as Task[];
   });
 
   ipcMain.handle('tasks:search', (_event, query: string) => {
     if (!db) return [];
-    const like = `%${query}%`;
-    const stmt = db.prepare<Task>(`
-      SELECT * FROM tasks
+    return db.prepare(`
+      SELECT *, columnKey AS "column" FROM tasks
       WHERE archived = 0
         AND title LIKE ?
       ORDER BY columnKey, orderIndex ASC
-    `);
-    return stmt.all(like);
+    `).all(`%${query}%`) as Task[];
   });
 
   ipcMain.handle('tasks:create', (_event, payload: Partial<Task>) => {
     if (!db) return null;
     const now = new Date().toISOString();
 
-    const maxOrderStmt = db.prepare<{ maxOrder: number | null }>(
+    const maxOrderRow = db.prepare(
       'SELECT MAX(orderIndex) as maxOrder FROM tasks WHERE columnKey = ?'
-    );
-    const maxOrderRow = maxOrderStmt.get(payload.column ?? 'todo') as { maxOrder: number | null };
+    ).get(payload.column ?? 'todo') as { maxOrder: number | null };
     const nextOrder = (maxOrderRow?.maxOrder ?? 0) + 1;
 
     const insert = db.prepare(`
@@ -219,7 +220,7 @@ function registerIpcHandlers() {
       estMinutes: payload.estMinutes ?? null,
       dueAt: payload.dueAt ?? null,
       reminderAt: payload.reminderAt ?? null,
-      reminderEnabled: payload.reminderEnabled ?? 0,
+      reminderEnabled: payload.reminderEnabled ? 1 : 0,
       orderIndex: nextOrder,
       createdAt: now,
       updatedAt: now
@@ -233,10 +234,8 @@ function registerIpcHandlers() {
     if (!db) return;
     const now = new Date().toISOString();
 
-    const current = db!.prepare<Task>('SELECT * FROM tasks WHERE id = ?').get(id);
+    const current = db!.prepare('SELECT * FROM tasks WHERE id = ?').get(id) as (Task & { columnKey: string }) | undefined;
     if (!current) return;
-
-    const merged = { ...current, ...updates, updatedAt: now };
 
     const stmt = db!.prepare(`
       UPDATE tasks SET
@@ -255,7 +254,17 @@ function registerIpcHandlers() {
     `);
 
     stmt.run({
-      ...merged,
+      title: updates.title ?? current.title,
+      columnKey: updates.column ?? current.columnKey,
+      priorityColor: updates.priorityColor ?? current.priorityColor,
+      estMinutes: updates.estMinutes !== undefined ? updates.estMinutes : current.estMinutes,
+      dueAt: updates.dueAt !== undefined ? updates.dueAt : current.dueAt,
+      reminderAt: updates.reminderAt !== undefined ? updates.reminderAt : current.reminderAt,
+      reminderEnabled: updates.reminderEnabled !== undefined ? (updates.reminderEnabled ? 1 : 0) : current.reminderEnabled,
+      orderIndex: updates.orderIndex ?? current.orderIndex,
+      updatedAt: now,
+      completedAt: updates.completedAt !== undefined ? updates.completedAt : current.completedAt,
+      archived: updates.archived !== undefined ? (updates.archived ? 1 : 0) : current.archived,
       id
     });
 
@@ -292,10 +301,14 @@ function registerIpcHandlers() {
 
 app.on('ready', () => {
   initDatabase();
-  createWindow();
-  createTray();
-  registerGlobalShortcut();
   registerIpcHandlers();
+  createWindow();
+  try {
+    createTray();
+  } catch (err) {
+    console.error('Tray creation failed:', err);
+  }
+  registerGlobalShortcut();
   startReminderLoop();
 });
 

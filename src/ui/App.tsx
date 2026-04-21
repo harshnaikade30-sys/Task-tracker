@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Moon, Sun, X } from 'lucide-react';
 import { SpotlightBar } from './SpotlightBar';
 import { KanbanBoard } from './KanbanBoard';
 import { TaskModal } from './TaskModal';
@@ -29,6 +30,8 @@ export const App: React.FC = () => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
+  const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
+
   const filteredTasks = useMemo(() => {
     if (!search.trim()) return tasks;
     const q = search.toLowerCase();
@@ -43,25 +46,18 @@ export const App: React.FC = () => {
       setIsModalOpen(true);
       return;
     }
-    const result = await createTask({
-      title: search.trim(),
-      column: 'todo'
-    });
+    const result = await createTask({ title: search.trim(), column: 'todo' });
     if (!result) return;
-    const created = (await refreshTasks()).find((t) => t.id === result.id);
+    const freshTasks = await refreshTasks();
+    const created = freshTasks.find((t) => t.id === Number(result.id));
     if (created) {
-      setActiveTask(created);
+      setActiveTask({ ...created, reminderEnabled: Boolean(created.reminderEnabled), archived: Boolean(created.archived) });
       setIsModalOpen(true);
     }
   };
 
   const openCreateModal = () => {
     setActiveTask(null);
-    setIsModalOpen(true);
-  };
-
-  const handleEditTask = (task: Task) => {
-    setActiveTask(task);
     setIsModalOpen(true);
   };
 
@@ -73,40 +69,50 @@ export const App: React.FC = () => {
     }
     setIsModalOpen(false);
     setActiveTask(null);
-  };
-
-  const handleDeleteTask = async (task: Task) => {
-    await deleteTask(task.id);
-  };
-
-  const handleReorder = async (items: { id: number; column: ColumnKey; orderIndex: number }[]) => {
-    await reorderTasks(items);
+    setSearch('');
   };
 
   return (
     <div className="app-shell">
+      <div className="title-bar">
+        <div className="title-bar-left">
+          <div className="title-bar-dot" />
+          <span className="title-bar-name">Task Tracker</span>
+        </div>
+        <div className="title-bar-right">
+          <button className="icon-btn" onClick={toggleTheme} aria-label="Toggle theme">
+            {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+          </button>
+          <button
+            className="icon-btn close"
+            onClick={() => window.taskApi.toggleWindow()}
+            aria-label="Close"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      </div>
+
       <SpotlightBar
         value={search}
         onChange={setSearch}
         onEnter={handleCreateFromSearch}
         onAddClick={openCreateModal}
       />
+
       <KanbanBoard
         tasks={filteredTasks}
-        onEditTask={handleEditTask}
-        onDeleteTask={handleDeleteTask}
-        onReorder={handleReorder}
+        onEditTask={(task) => { setActiveTask(task); setIsModalOpen(true); }}
+        onDeleteTask={(task) => deleteTask(task.id)}
+        onReorder={reorderTasks}
       />
+
       <TaskModal
         open={isModalOpen}
-        onClose={() => {
-          setIsModalOpen(false);
-          setActiveTask(null);
-        }}
         initialTask={activeTask}
         onSave={handleSaveTask}
+        onClose={() => { setIsModalOpen(false); setActiveTask(null); }}
       />
     </div>
   );
 };
-

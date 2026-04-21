@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { Bell, Calendar, Clock, GripVertical, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import type { Task } from './types';
 
 interface Props {
@@ -18,88 +19,80 @@ export const TaskCard: React.FC<Props> = ({ task, onEdit, onDelete }) => {
   const style: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
     transition,
-    opacity: isDragging ? 0.8 : 1
+    opacity: isDragging ? 0.5 : 1,
+    zIndex: isDragging ? 10 : undefined
   };
 
   const dueDate = task.dueAt ? new Date(task.dueAt) : null;
   const overdue = !!dueDate && dueDate.getTime() < Date.now();
-
-  const estLabel =
-    task.estMinutes != null
-      ? task.estMinutes < 60
-        ? `~${task.estMinutes} min`
-        : `~${Math.round(task.estMinutes / 60)} hr`
-      : null;
+  const estLabel = task.estMinutes != null
+    ? task.estMinutes < 60 ? `${task.estMinutes}m` : `${Math.round(task.estMinutes / 60)}h`
+    : null;
 
   return (
     <div
       ref={setNodeRef}
       style={style}
       className="task-card"
-      onContextMenu={(e) => {
-        e.preventDefault();
-        setMenuOpen(true);
-      }}
+      onContextMenu={(e) => { e.preventDefault(); setMenuOpen(true); }}
     >
-      <div className="task-card-header">
-        <div className="task-card-title-row">
-          <div
-            className="task-card-priority"
-            style={{ backgroundColor: task.priorityColor }}
-          />
-          <div className="task-card-title">{task.title}</div>
+      <div className="task-card-top">
+        <div className="task-card-priority" style={{ backgroundColor: task.priorityColor }} />
+        <div className="task-card-title">{task.title}</div>
+        <div className="task-card-drag" {...attributes} {...listeners}>
+          <GripVertical size={13} />
         </div>
-        <div
-          className="task-card-handle"
-          {...attributes}
-          {...listeners}
-          aria-label="Drag to reorder"
+      </div>
+
+      {(estLabel || dueDate || task.reminderEnabled) && (
+        <div className="task-card-meta">
+          {estLabel && (
+            <span className="badge badge-default">
+              <Clock size={9} />
+              {estLabel}
+            </span>
+          )}
+          {dueDate && (
+            <span className={`badge ${overdue ? 'badge-overdue' : 'badge-default'}`}>
+              <Calendar size={9} />
+              {dueDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+            </span>
+          )}
+          {task.reminderEnabled && (
+            <span className="badge badge-reminder">
+              <Bell size={9} />
+              Reminder
+            </span>
+          )}
+        </div>
+      )}
+
+      <div className="task-card-actions">
+        <button
+          className="task-menu-btn"
+          onClick={(e) => { e.stopPropagation(); setMenuOpen((m) => !m); }}
         >
-          ::
-        </div>
+          <MoreHorizontal size={12} />
+        </button>
       </div>
-      <div className="task-card-meta">
-        {estLabel && <span className="badge badge-soft">{estLabel}</span>}
-        {dueDate && (
-          <span className={`badge badge-soft ${overdue ? 'badge-danger' : ''}`}>
-            {dueDate.toLocaleDateString()}
-          </span>
-        )}
-        {task.reminderEnabled && <span className="badge badge-dot">REM</span>}
-      </div>
-      <div className="task-card-menu-trigger" onClick={() => setMenuOpen((m) => !m)}>
-        ⋯
-      </div>
+
       {menuOpen && (
-        <div className="task-card-menu">
-          <button
-            onClick={() => {
-              setMenuOpen(false);
-              onEdit();
-            }}
-          >
-            Edit
-          </button>
-          <button
-            onClick={() => {
-              setMenuOpen(false);
-              onEdit();
-            }}
-          >
-            Set Reminder
-          </button>
-          <button
-            className="danger"
-            onClick={() => {
-              setMenuOpen(false);
-              onDelete();
-            }}
-          >
-            Delete
-          </button>
-        </div>
+        <>
+          <div
+            style={{ position: 'fixed', inset: 0, zIndex: 29 }}
+            onClick={() => setMenuOpen(false)}
+          />
+          <div className="task-card-menu">
+            <button className="menu-item" onClick={() => { setMenuOpen(false); onEdit(); }}>
+              <Pencil size={12} /> Edit task
+            </button>
+            <div className="menu-divider" />
+            <button className="menu-item destructive" onClick={() => { setMenuOpen(false); onDelete(); }}>
+              <Trash2 size={12} /> Delete
+            </button>
+          </div>
+        </>
       )}
     </div>
   );
 };
-
