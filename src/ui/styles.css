@@ -1,0 +1,358 @@
+:root {
+  --bg: rgba(17, 24, 39, 0.8);
+  --bg-elevated: rgba(31, 41, 55, 0.9);
+  --border-subtle: rgba(75, 85, 99, 0.6);
+  --text: #e5e7eb;
+  --text-muted: #9ca3af;
+  --accent: #3b82f6;
+  --accent-soft: rgba(59, 130, 246, 0.12);
+  --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.45);
+  --radius-lg: 20px;
+  --radius-md: 12px;
+}
+
+:root[data-theme='light'] {
+  --bg: rgba(243, 244, 246, 0.9);
+  --bg-elevated: rgba(255, 255, 255, 0.98);
+  --border-subtle: rgba(209, 213, 219, 0.9);
+  --text: #111827;
+  --text-muted: #6b7280;
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.06);
+  --shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.16);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+  color: var(--text);
+  background: transparent;
+}
+
+.app-shell {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 32px 40px;
+  backdrop-filter: blur(26px) saturate(160%);
+  background: radial-gradient(circle at top, rgba(59, 130, 246, 0.18), transparent 55%)
+    radial-gradient(circle at bottom, rgba(16, 185, 129, 0.18), transparent 60%)
+    var(--bg);
+}
+
+.spotlight-bar {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-soft);
+}
+
+.spotlight-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 16px;
+  padding: 6px 10px;
+}
+
+.spotlight-input::placeholder {
+  color: var(--text-muted);
+}
+
+.spotlight-add {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: none;
+  background: var(--accent);
+  color: white;
+  font-size: 20px;
+  line-height: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 25px rgba(37, 99, 235, 0.5);
+}
+
+.kanban-board {
+  margin-top: 24px;
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.kanban-column {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.4);
+}
+
+.kanban-column-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.28);
+}
+
+.kanban-column-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+}
+
+.kanban-column-body {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.task-card {
+  position: relative;
+  padding: 10px 10px 8px 10px;
+  border-radius: var(--radius-md);
+  background: radial-gradient(circle at top left, rgba(148, 163, 184, 0.18), transparent 55%)
+    rgba(15, 23, 42, 0.98);
+  border: 1px solid rgba(148, 163, 184, 0.36);
+  box-shadow: 0 14px 35px rgba(15, 23, 42, 0.8);
+  cursor: grab;
+}
+
+.task-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.task-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.task-card-priority {
+  width: 8px;
+  height: 24px;
+  border-radius: 99px;
+}
+
+.task-card-title {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.task-card-handle {
+  font-size: 16px;
+  color: var(--text-muted);
+  cursor: grab;
+  padding: 0 4px;
+}
+
+.task-card-meta {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-size: 11px;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+}
+
+.badge-soft {
+  background: rgba(15, 23, 42, 0.7);
+  border-color: rgba(148, 163, 184, 0.5);
+  color: var(--text-muted);
+}
+
+.badge-danger {
+  background: rgba(248, 113, 113, 0.16);
+  border-color: rgba(248, 113, 113, 0.6);
+  color: #fecaca;
+}
+
+.badge-dot {
+  border-radius: 999px;
+  padding-inline: 6px;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  border-color: rgba(56, 189, 248, 0.7);
+  background: rgba(8, 47, 73, 0.9);
+}
+
+.task-card-menu-trigger {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  font-size: 16px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.task-card-menu {
+  position: absolute;
+  right: 6px;
+  bottom: 26px;
+  background: rgba(15, 23, 42, 0.98);
+  border-radius: 10px;
+  padding: 4px;
+  border: 1px solid rgba(148, 163, 184, 0.6);
+  box-shadow: 0 16px 35px rgba(15, 23, 42, 0.9);
+  display: flex;
+  flex-direction: column;
+  min-width: 140px;
+  z-index: 20;
+}
+
+.task-card-menu button {
+  border: none;
+  background: transparent;
+  color: var(--text);
+  padding: 6px 10px;
+  text-align: left;
+  font-size: 13px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.task-card-menu button:hover {
+  background: rgba(55, 65, 81, 0.9);
+}
+
+.task-card-menu button.danger {
+  color: #fca5a5;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at top, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.96));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 40;
+}
+
+.modal {
+  width: 540px;
+  max-width: 90vw;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.98);
+  border: 1px solid rgba(148, 163, 184, 0.7);
+  box-shadow: 0 24px 65px rgba(15, 23, 42, 0.95);
+  padding: 18px 20px 14px;
+}
+
+.modal h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-body label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.modal-body input,
+.modal-body select {
+  border-radius: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.9);
+  background: rgba(15, 23, 42, 0.98);
+  padding: 6px 8px;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.modal-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.est-input {
+  display: flex;
+  gap: 6px;
+}
+
+.est-input input {
+  flex: 1;
+}
+
+.est-input select {
+  width: 70px;
+}
+
+.checkbox-row {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.modal-footer {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.modal-footer button {
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  border: none;
+  cursor: pointer;
+}
+
+.modal-footer .ghost {
+  background: transparent;
+  border: 1px solid rgba(148, 163, 184, 0.8);
+  color: var(--text-muted);
+}
+
+.modal-footer .primary {
+  background: var(--accent);
+  color: white;
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.75);
+}
+
